@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Evidence Desk · Advisory response</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">ED<span>/</span> Evidence Desk</a
+      ><span>ADVISORY RESPONSE WORKBENCH</span>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">EVIDENCE BEFORE CONCLUSIONS</p>
+        <h1>From disclosure<br />to a clear handoff.</h1>
+        <p>
+          Match inventory deterministically. Ask AI to explain the evidence.
+          Keep uncertainty visible and production changes human-owned.
+        </p>
+        <div class="pills">
+          <span>Workers AI</span><span>Durable Objects</span
+          ><span>24-hour case retention</span>
+        </div>
+      </section>
+      <section class="access">
+        <label
+          >Workspace access token<input
+            id="token"
+            type="password"
+            autocomplete="off"
+            placeholder="Server-configured token"
+        /></label>
+        <p>
+          Token stays in page memory. This is a single trusted reviewer
+          workspace, not multi-tenant authentication. Never paste a Cloudflare
+          API token here.
+        </p>
+      </section>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Evidence intake</h2>
+            <button id="sample" class="subtle">Load synthetic example</button>
+          </div>
+          <p>
+            Use public or synthetic information only for evaluation. No websites
+            are fetched and no exploits are executed.
+          </p>
+          <form id="intake">
+            <label
+              >Advisory text<textarea
+                id="advisory"
+                rows="5"
+                required
+                maxlength="12000"
+                placeholder="Paste a public advisory and its stated affected versions"
+              ></textarea>
+            </label>
+            <div class="fields">
+              <label
+                >Versionless package URL<input
+                  id="package"
+                  required
+                  placeholder="pkg:npm/example-parser" /></label
+              ><label
+                >Exact affected versions<input
+                  id="versions"
+                  required
+                  placeholder="1.0.0, 1.0.1"
+              /></label>
+            </div>
+            <label
+              >Deployment inventory (JSON array)<textarea
+                id="inventory"
+                rows="8"
+                required
+                spellcheck="false"
+                placeholder='[{"purl":"pkg:npm/example-parser","version":"1.0.0","artifact":"build-demo","deployment":"staging","observedAt":"ISO timestamp"}]'
+              ></textarea></label
+            ><button>Create immutable case</button>
+          </form>
+          <p class="hint">
+            Version ranges, package aliases, transitive reachability and
+            authenticity verification are outside this exact-match
+            implementation.
+          </p>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Case workspace</h2>
+            <button id="new-case" class="subtle">New case</button>
+          </div>
+          <p id="case-id" class="mono">No case loaded</p>
+          <p id="status" role="status" aria-live="polite">
+            Add evidence to begin.
+          </p>
+          <div id="findings"></div>
+          <div id="thread" aria-live="polite"></div>
+          <form id="chat">
+            <label
+              >Ask for an evidence-based handoff<textarea
+                id="question"
+                rows="3"
+                maxlength="1000"
+                required
+                placeholder="What evidence do we have, what is unknown, and what should the service owner verify?"
+              ></textarea></label
+            ><label class="consent"
+              ><input id="consent" type="checkbox" required /> I am authorized
+              to send this case evidence and question to Cloudflare Workers
+              AI.</label
+            ><button id="send" disabled>Queue AI draft</button>
+          </form>
+          <details>
+            <summary>Audit trail</summary>
+            <ol id="audit"></ol>
+          </details>
+        </section>
+      </div>
+      <section class="boundary">
+        <h2>A component match is not an exploitability verdict.</h2>
+        <p>
+          Missing, stale or mismatched evidence remains
+          <strong>unknown</strong>. AI summaries are drafts, not verified
+          remediation. The application cannot deploy changes or execute
+          commands. Evidence is deleted after 24 hours; that does not establish
+          the retention policy of Cloudflare inference or account-level platform
+          logs.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Built for defensive engineering · No affiliation with Cloudflare · No
+      production incident data in this repository
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

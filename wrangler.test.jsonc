@@ -1,0 +1,13 @@
+{
+  "name": "evidence-desk-test",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "CASES", "class_name": "EvidenceCase" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EvidenceCase"] }],
+  "vars": {
+    "APP_TOKEN": "test-only-reviewer-token-not-a-secret",
+    "MODEL": "test-model",
+  },
+}

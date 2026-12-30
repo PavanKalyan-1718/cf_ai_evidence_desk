@@ -1,0 +1,6 @@
+{
+  "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+  "package": "pkg:npm/example-parser",
+  "affectedVersions": ["1.0.0"],
+  "inventory": [{"purl":"pkg:npm/example-parser","version":"1.0.0","artifact":"demo-build-001","deployment":"synthetic-staging","observedAt":"2026-01-01T00:00:00Z"}]
+}
