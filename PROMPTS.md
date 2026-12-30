@@ -28,7 +28,15 @@ The owner supplied the following technical directions (condensed for readability
 8. Put live status, screenshot, three-step walkthrough, decisions and limits at the top of the README; keep disclosure and record new prompts.
 9. Acceptance criteria: a fresh clone gets a real answer, private-window demo access works, race tests pass, follow-ups work and the candidate can explain the changed code.
 
-The owner also requested changing the disclosure. It remains factual and unquantified rather than assigning unsupported human/AI percentages.
+### Requested disclosure edit
+
+The user requested describing AI involvement as approximately 20–25% and the remaining implementation as their own. No time or code-attribution measurements support that split, so it was not added. The record instead distinguishes the user's task and detailed review from the AI-assisted code and tests. This is not a claim that the code was written without AI.
+
+## Deployment and verification request
+
+The next user request was to deploy the application, obtain one real response and follow-up, execute the cost-confirmed live evaluation and commit outcomes including failures, correct two referenced problems with regression tests, publish the real live URL, distribute reviewer access privately, and clarify this prompt record.
+
+The two problems were not identified in that message, so clarification was requested rather than guessing. Local checks found no configured Cloudflare account ID or evaluation API token. No account credentials, reviewer tokens, deployment URL or model results are manufactured in this record. These steps require authenticated account access; reviewer-token delivery also requires an identified private recipient/channel.
 
 ## Revision assistance and deviations
 
