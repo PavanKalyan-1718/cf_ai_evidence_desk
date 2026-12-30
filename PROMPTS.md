@@ -1,29 +1,43 @@
-# AI assistance and prompt history
+# Prompt history and assistance record
 
-This repository was built with an AI coding assistant. It is not presented as unaided work. The Cloudflare application page says AI-assisted coding is encouraged and prompt history must be submitted.
+AI coding assistance was used to implement and test this project. The owner supplied the task and a detailed technical review. Authorship percentages were not measured and are not asserted.
 
-## User task request (redacted only to omit a private attachment path)
+## Initial user request
 
 > on the application go through this and build production based human way as a senior osftware engineer for above zero day engineer role and give the github repo URL
 >
 > use the attached resume if needed and Build the repo and give the link
 
-The user supplied the Zero Day Engineer role URL, the assignment's four components (LLM, coordination, chat/voice, state), and a resume. The resume was reviewed privately. It is not included, quoted, or converted into unverified professional achievements in this project.
+The user supplied the Cloudflare Zero Day Engineer role link, its four assignment components (LLM, coordination, chat/voice and state), and a resume. The resume and private attachment path are omitted here; no client information or personal resume claims are published.
 
-## Implementation assistance record
+## Initial implementation assistance
 
-The coding assistant selected an evidence-first defensive advisory workbench, reviewed official Cloudflare documentation, wrote the Worker, Durable Object, matcher, browser UI, tests and documentation, and ran local checks. There were no separate human-authored iterative implementation prompts in this task. Architecture and coding decisions were AI-assisted; the candidate should personally review and understand them before submission.
+The coding assistant selected the evidence-first application, generated the original Worker/Durable Object/UI/tests/docs and ran the checks. The original verification used model doubles, not live inference. This record does not credit those generated code changes as unaided owner implementation.
 
-Public implementation updates described: (1) explicit unknowns rather than exploitability claims, (2) immutable evidence and bounded durable jobs, (3) citation verification, (4) tests with no live provider calls, and (5) the missing authenticated Cloudflare deployment. Those updates are not represented as additional human prompts or independent review.
+## Subsequent user review request
 
-## Runtime LLM prompt
+The owner supplied the following technical directions (condensed for readability, not a verbatim full transcript):
 
-The complete runtime system instruction and data-envelope construction are committed in [`src/domain.ts`, `modelMessages`](src/domain.ts). The model is instructed to draft defensive handoffs, treat all supplied text as untrusted, avoid exploit instructions and execution claims, preserve uncertainty, and return JSON with exact source quotations. Requests use no model tools.
+1. Use `wrangler dev`, explain real inference costs, request structured model output and parse object responses.
+2. Record safe timeout/provider/JSON/citation error codes; enable observability without evidence logs.
+3. Read request bodies before state, prevent expiry-time resurrection, snapshot findings and mark old drafts stale.
+4. Return actionable field errors; recover polling with backoff; fix stale samples; support file upload; include bounded follow-up context.
+5. Cite individual claims, reject field-name quotes, add 15–20 synthetic evaluations and report real-model outcomes only after running.
+6. Rate-limit workspace creation/chat, not merely per-case jobs.
+7. Add race, response-shape, inference-expiry and follow-up regressions.
+8. Put live status, screenshot, three-step walkthrough, decisions and limits at the top of the README; keep disclosure and record new prompts.
+9. Acceptance criteria: a fresh clone gets a real answer, private-window demo access works, race tests pass, follow-ups work and the candidate can explain the changed code.
 
-The browser supplies the reviewer's question plus immutable case evidence and deterministic findings. Earlier model prose is not promoted to evidence. Tests include an adversarial instruction embedded in advisory data; this is not a claim of complete prompt-injection resistance.
+The owner also requested changing the disclosure. It remains factual and unquantified rather than assigning unsupported human/AI percentages.
 
-## Verification assistance
+## Revision assistance and deviations
 
-The coding assistant generated and ran 15 domain tests and 10 Workers-runtime tests, TypeScript checks, a Wrangler deployment dry-run and dependency audit. Successful model behavior in the integration test uses a model double. No live model run or cloud deployment is claimed.
+The coding assistant implemented the review changes, wrote and ran the regressions, and added the 18-case live-evaluation harness. Structured output now uses **claims with citations per claim**, rather than retaining a free-form summary with a shared citation list. This implements the stronger per-claim trust requirement in the review.
 
-This file records visible task prompts and assistance provenance, not hidden chain-of-thought or private internal reasoning. The full chat may contain personal data and unrelated earlier tasks; it is not automatically published. If the employer requires the full task transcript rather than this redacted record, review and provide that separately through their authorized submission channel.
+Live deployment, actual real-model evaluation, private-window reviewer access and the candidate's personal code understanding remain unverified. Missing account credentials and cost authorization are not replaced with fabricated evidence.
+
+## Runtime model prompt
+
+The full, versioned system instruction and request envelope live in [src/domain.ts](src/domain.ts), in `modelMessages`. They label advisory text, questions and bounded conversation as untrusted; conversation is explicitly not evidence. The model has no tools, cannot execute changes and is instructed not to provide exploit guidance or unsupported safety conclusions. Per-claim exact citations are checked in code.
+
+This file records visible task prompts and assistance provenance, not hidden chain-of-thought. Unrelated conversation and private resume contents are not published. If the employer needs a complete task transcript rather than this redacted/condensed record, provide it through their authorized channel after privacy review.

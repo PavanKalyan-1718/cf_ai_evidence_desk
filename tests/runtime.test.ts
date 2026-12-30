@@ -1,7 +1,16 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { exports, env } from "cloudflare:workers";
 import { runInDurableObject, runDurableObjectAlarm } from "cloudflare:test";
 const token = "test-only-reviewer-token-not-a-secret";
+beforeEach(async () => {
+  const b = (env as any).GATE;
+  await runInDurableObject(
+    b.get(b.idFromName("workspace")),
+    async (_instance, state) => {
+      await state.storage.deleteAll();
+    },
+  );
+});
 const evidence = () => ({
   advisory: "Synthetic advisory: example-parser requires review.",
   package: "pkg:npm/example-parser",
@@ -114,9 +123,16 @@ describe("real Workers runtime and Durable Object storage", () => {
       bindings.AI = {
         run: async () => ({
           response: JSON.stringify({
-            summary: "The synthetic advisory requires human review.",
-            citations: [
-              { source: "advisory", quote: "example-parser requires review." },
+            claims: [
+              {
+                text: "The synthetic advisory requires human review.",
+                citations: [
+                  {
+                    source: "advisory",
+                    quote: "example-parser requires review.",
+                  },
+                ],
+              },
             ],
           }),
         }),
@@ -129,6 +145,6 @@ describe("real Workers runtime and Durable Object storage", () => {
     });
     const state = (await (await request(id)).json()) as any;
     expect(state.jobs[0].status).toBe("done");
-    expect(state.jobs[0].draft.citations[0].source).toBe("advisory");
+    expect(state.jobs[0].draft.claims[0].citations[0].source).toBe("advisory");
   });
 });

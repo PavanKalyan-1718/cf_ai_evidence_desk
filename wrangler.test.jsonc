@@ -3,9 +3,27 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "durable_objects": {
-    "bindings": [{ "name": "CASES", "class_name": "EvidenceCase" }],
+    "bindings": [
+      {
+        "name": "CASES",
+        "class_name": "EvidenceCase",
+      },
+      {
+        "name": "GATE",
+        "class_name": "WorkspaceGate",
+      },
+    ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EvidenceCase"] }],
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["EvidenceCase"],
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["WorkspaceGate"],
+    },
+  ],
   "vars": {
     "APP_TOKEN": "test-only-reviewer-token-not-a-secret",
     "MODEL": "test-model",

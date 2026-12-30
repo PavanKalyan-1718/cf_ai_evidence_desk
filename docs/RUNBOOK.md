@@ -1,21 +1,27 @@
-# Operations and failure recovery
+# Operations and recovery
 
-## Model unavailable or citations invalid
+## Model errors
 
-Jobs persist pending/running state, use a pre-scheduled watchdog and attempt inference at most three times. Errors deliberately avoid provider response bodies or secrets. The UI shows failure instead of a fabricated answer. Inspect the case audit trail. Restore provider access or use a new request key after resolving the failure; there is a ten-request lifetime cap per case.
+Inspect safe job/audit/log codes: timeout (25-second budget), provider_error, bad_json, bad_citation. Raw provider messages and evidence are deliberately excluded. The job retries at most three times and then fails visibly. Fix access/configuration or investigate synthetic evidence; do not replace failures with canned successful drafts.
 
-## Object eviction during inference
+## Recovery and expiry
 
-The watchdog alarm is written before the provider call. A subsequent alarm can resume the running job. Provider requests may repeat; there is no exactly-once billing claim. Inference timeout is 25 seconds and does not guarantee cancellation of provider compute. The watchdog is 90 seconds. Fresh findings are recomputed on reads so previously fresh inventory ages into unknown.
+A watchdog alarm is scheduled before inference. Interrupted work can be retried; billing/provider invocation is not exactly-once. The provider timeout does not guarantee cancellation of remote compute. Completion reloads current state and checks the attempt lease and 24-hour expiry before writing. Never remove the post-call reload.
 
-## Retention
+Evidence expiry is fixed at creation. Reads and alarms delete expired storage. Successful jobs store the findings and time actually used at inference; stale/legacy drafts must not be used as current evidence. A new chat request regenerates a handoff within quota. Earlier fresh replies are bounded conversation context only.
 
-24-hour expiry is fixed at creation; chat activity does not extend it. The next read or scheduled cleanup deletes expired state. Case evidence cannot be edited; create a new case for revisions. There is no long-term evidence archive in this implementation.
+## Rate limits
 
-## Before exposing an endpoint
+WorkspaceGate uses fixed clock-hour buckets: ten creation attempts, thirty chat attempts, across case IDs. Retries consume quota. A 429 returns Retry-After. Configure Access and edge request limiting for public deployment; GET/poll requests are not throttled by this limiter. Quotas limit writes, not total billing/account spend.
 
-Run CI, dry-run the bundle, deploy to a dedicated staging account, configure Access and request quotas, use synthetic evidence, validate real inference and citations, reload cases, simulate model failure, confirm expiry and monitor billing. Record deployment ID and model configuration. Do not claim this checklist was executed unless you actually execute and retain evidence.
+## Migration and rollback
+
+Keep both v1 (EvidenceCase) and v2 (WorkspaceGate) migration history. Run deployment dry-run before staging. Preserve object class names on rollback. Older jobs without findings snapshots or the claims schema are treated as stale; no silent evidence conversion.
+
+## Release checklist
+
+Run CI, dry-run bundle, deploy in an authorized staging account, confirm real structured inference, refresh a case, ask a follow-up, verify citations, test private-window access with a reviewer token, validate expiry, inspect safe logs and cost alerts. Execute the 18-case real-model harness and retain actual outcomes. No live checklist item is claimed complete without evidence.
 
 ## Health
 
-GET /health verifies the Worker router only, not AI availability or case storage. Audit entries provide job outcomes without raw provider errors. Production monitoring, cost alerting and an external availability probe remain required.
+GET /health confirms the router only, not storage, quota service or AI availability. Production needs external availability monitoring, alert routing and a documented reviewer-token distribution/rotation process.

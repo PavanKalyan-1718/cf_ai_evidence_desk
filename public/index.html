@@ -73,10 +73,20 @@
               /></label>
             </div>
             <label
-              >Deployment inventory (JSON array)<textarea
+              >Upload inventory JSON or complete evidence JSON<input
+                id="inventory-file"
+                type="file"
+                accept=".json,application/json"
+            /></label>
+            <p class="hint">
+              Choose a file or load the synthetic example. File contents are
+              previewed below; nothing is sent until you create the case.
+            </p>
+            <label
+              >Inventory preview<textarea
                 id="inventory"
                 rows="8"
-                required
+                readonly
                 spellcheck="false"
                 placeholder='[{"purl":"pkg:npm/example-parser","version":"1.0.0","artifact":"build-demo","deployment":"staging","observedAt":"ISO timestamp"}]'
               ></textarea></label

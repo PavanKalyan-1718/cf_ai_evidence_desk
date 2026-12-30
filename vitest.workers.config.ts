@@ -4,5 +4,8 @@ export default defineConfig({
   plugins: [
     cloudflareTest({ wrangler: { configPath: "./wrangler.test.jsonc" } }),
   ],
-  test: { include: ["tests/runtime.test.ts"] },
+  test: {
+    fileParallelism: false,
+    include: ["tests/runtime.test.ts", "tests/regressions.test.ts"],
+  },
 });

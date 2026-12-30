@@ -2,28 +2,25 @@
 
 [![Verify](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions/workflows/verify.yml/badge.svg)](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions)
 
-An AI-assisted disclosure workbench on Cloudflare: **evidence in, explicit uncertainty out**. Built for the Zero Day Engineer optional assignment. No exploit execution, automatic patching, or invented production results.
+**Live demo:** not deployed yet. Cloudflare authentication and an authorized live inference run are outstanding. No demo URL or real-model score is fabricated.
 
-![Architecture and trust boundaries](docs/architecture.svg)
+![Local interface with synthetic evidence; not a live model result](docs/screenshot.jpg)
 
-## Assignment components
+## Try it in three steps
 
-| Requirement             | Implementation                                                                      |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| LLM                     | Workers AI binding, Llama 3.3 70B FP8; source-quoted incident handoff drafts        |
-| Workflow / coordination | Durable Object job queue, alarms, watchdog, retry budget and idempotency            |
-| User input              | Browser chat with advisory intake and structured deployment inventory               |
-| Memory / state          | SQLite-backed Durable Object storage, immutable evidence, chat jobs and audit trail |
+1. Follow [setup](#setup), enter your application workspace token, then load the synthetic example or upload an inventory JSON file.
+2. Create a case. Review the exact package/version matches and unknowns.
+3. Ask for a handoff, inspect each claim's quotation, then ask a follow-up. Conversation is context, never evidence. Review findings timestamps and stale-draft warnings.
 
-This is a working Cloudflare-targeted implementation with local runtime tests, not a claim of production operation. Live inference and deployment require an authorized Cloudflare account and have not been verified here.
+## Decisions and limits
 
-## The problem
+I kept exposure matching deterministic: a component/version match does not establish exploitability. A Durable Object owns each immutable case and its queued jobs; a second Durable Object enforces workspace-wide write quotas. The LLM produces individually cited claims, not an uncited verdict.
 
-During advisory response, a matching package name is often mistaken for confirmed exposure—or stale inventory for proof of safety. This application separates exact package/version evidence from the unknowns. An LLM drafts a readable handoff; deterministic code controls matching, citation checks, permissions, retention and job transitions.
+**Known limits:** one shared-token workspace, no tenant-specific identity, exact versions only, no SBOM/signature verification, no exploit execution or automatic patching. Valid source quotes do not prove semantic correctness. Live-model quality and deployment readiness are unverified. Authenticated users share workspace access.
 
-## Quick start
+## Setup
 
-Requires Node 24+, npm, a Cloudflare account with Workers AI and Durable Objects access, and billing authorization for remote inference.
+Requires Node 24+, npm, Cloudflare Workers AI/Durable Objects access, and approval for cloud usage.
 
 ```sh
 npm ci
@@ -36,60 +33,70 @@ npx wrangler login
 npm run dev
 ```
 
-Open Wrangler's printed URL (normally http://localhost:8787). Enter your application workspace token, **not** a Cloudflare API credential. Load the synthetic example, create a case, authorize transmission to Workers AI, and ask for an evidence-based handoff. The AI binding uses Cloudflare inference even when the Worker runs locally; there is no fake local model fallback. Verification tests require no login and make no model calls.
+**Local runs call real Workers AI and can incur charges.** `npm run dev` uses `wrangler dev`; the AI binding calls Cloudflare even when the Worker runs locally. Browser consent explicitly authorizes sending case evidence. Tests use model doubles and make no inference calls. Enter the application token, never a Cloudflare API token, into the UI.
 
-## Two-minute walkthrough
+The checked-in sample has an intentionally old timestamp to exercise stale evidence. To generate a fresh upload:
 
-1. Click **Load synthetic example**. It explicitly represents a fictional advisory, two builds and two deployments.
-2. Create the immutable case. One fresh exact version match is shown; the other remains unknown, not unaffected.
-3. Ask: “What evidence do we have, what is unknown, and what should the owner verify?”
-4. Watch the queued/running/done state. Expand the audit trail and verify the quoted sources.
-5. Reload and re-enter the token; the URL case identifier reloads persisted state. Create a new case to revise evidence.
+```sh
+npm run --silent sample > fresh-evidence.json
+```
 
-## Verification evidence
+Or use **Load synthetic example**, which generates current timestamps. File upload accepts an inventory array or the complete evidence JSON and previews it before submission.
 
-- TypeScript check and Wrangler deployment bundle dry-run pass locally.
-- Domain tests cover malformed inputs, exact identity, stale/future timestamps, missing inventory, unknown versions and citation rejection.
-- Workers-runtime tests use real local Durable Object storage: authorization, origin enforcement, case isolation, immutable evidence, queue idempotency, failure budget and expiry.
-- A successful model response is tested with an explicitly controlled model double, **not** live Llama inference. Failed provider access never silently produces a successful answer.
-- Dependency audit is included in CI. The lockfile captures the exact resolved toolchain.
+## Assignment components
+
+| Requirement  | Implementation                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| LLM          | Workers AI Llama 3.3; structured JSON claims with a quote for each claim                                |
+| Coordination | Case Durable Object, persisted job states, watchdog alarms, bounded retries                             |
+| Chat         | Browser conversation with six bounded prior turns labeled as non-evidence                               |
+| Memory       | Immutable evidence, findings snapshots, claim drafts and audit history in SQLite-backed Durable Objects |
+
+![Architecture and trust boundaries](docs/architecture.svg)
+
+## Correctness boundaries
+
+Request bodies are consumed before reading shared case state. Storage mutations are serialized; the provider call runs outside that section. After inference, the case is reloaded and its expiry and job attempt checked before saving. Missing or expired state is never resurrected.
+
+Every successful draft stores the findings and timestamp used at inference. Reads recompute current findings and flag stale or legacy drafts. Stale output is excluded from subsequent conversation context.
+
+Object-shaped and JSON-string model responses are supported. Each claim must have an exact, meaningful quotation; field-name-only citations are rejected. Schema and quotation validation are not factual entailment checks.
+
+## Failure visibility and quotas
+
+Safe codes: `timeout`, `provider_error`, `bad_json`, `bad_citation`. They are stored in the job/audit trail and logged without question, advisory, inventory, token or provider response text. Observability is enabled with invocation logs and traces disabled; account/platform metadata policies remain separate.
+
+A persisted workspace limiter allows **10 evidence-creation attempts/hour and 30 chat attempts/hour**, shared across all case IDs, plus ten chat jobs per case. Counters use atomic storage transactions and fixed clock-hour windows; retries consume quota. HTTP 429 includes Retry-After. Model retries are capped at three. Inference calls/billing are not exactly-once.
+
+Add Cloudflare Access, IP/platform request limits, identity-scoped policies and billing alerts before exposing real disclosures. Read/polling traffic is not throttled by the application limiter.
+
+## Tests and real-model evaluation
+
+`npm test` includes domain, browser polling, synthetic-fixture and real Workers-runtime tests. Regression coverage includes concurrent evidence/chat posts, object-shaped output, expiry/deletion during inference, follow-ups, draft freshness, all four error codes and workspace quota enforcement.
+
+The [18 synthetic cases](scripts/eval-cases.mjs) include prompt injection, stale/future/missing inventory, identity mismatch and mixed deployments. To run actual model evaluation, set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in your server shell, then:
+
+```sh
+CONFIRM_REAL_AI_COSTS=yes npm run eval:live
+```
+
+This sends 18 real model requests and writes `results/real-model.json`. It records per-case outcomes and failures; review and commit the actual artifact after running. The contract pass rate measures schema/citation checks, not factual accuracy or guaranteed injection resistance. See [current status](results/STATUS.md): **not run**.
 
 ## Deployment
-
-Review costs and [security boundaries](docs/SECURITY.md) before deployment. No cloud resources are created by tests or `deploy:check`.
 
 ```sh
 npx wrangler secret put APP_TOKEN
 npm run deploy
 ```
 
-Use a new random application secret. The configured `v1` migration creates a SQLite Durable Object class. Set environment-specific Worker names before staging/production promotion. For rollback, restore a known-good Worker version; do not remove or rename persisted Durable Object classes. The deployment URL must come from your actual deploy output—none is fabricated here.
+Deployment and inference incur costs. This has not been executed. Migrations `v1` and `v2` create case and quota objects; preserve existing class names and migrations. Provide reviewers with the actual deployment URL and a separately shared application token only after staging verification, Access and quota configuration. Test in a private window before submission.
 
-## What the matcher establishes
-
-An exact, case-sensitive versionless package URL and exact version string must match, with inventory observed within 24 hours. This is **component-version-match**, not confirmed exploitability. Other evidence is **unknown**. There is no semver-range interpretation, signature validation, dependency reachability proof, SBOM parser, or claim of complete inventory coverage.
-
-AI output must be JSON with a bounded summary and at least one exact quotation from the supplied source. Citation validation proves the quotation exists, not that every generated sentence follows from it. A reviewer must verify the draft. Prompt instructions alone do not establish immunity to prompt injection.
-
-## Engineering notes
+## Review material
 
 - [Design decisions](docs/DECISIONS.md)
-- [Security, privacy and threat boundaries](docs/SECURITY.md)
-- [Operations and recovery runbook](docs/RUNBOOK.md)
-- [Synthetic input](examples/evidence.json)
+- [Security boundaries](docs/SECURITY.md)
+- [Operations runbook](docs/RUNBOOK.md)
+- [Review acceptance status](docs/REVIEW-STATUS.md)
+- [Prompt history and assistance disclosure](PROMPTS.md)
 
-## Limits and next steps
-
-Single trusted reviewer workspace with one shared application token; case IDs are not authorization tokens. All authenticated reviewers share workspace access. Before real disclosures: add Cloudflare Access identity, tenant-scoped authorization, account-level request/creation rate limits, secrets rotation, monitored inference budgets, explicit retention policy, live inference evaluation and staged deployment evidence. Current per-case limits do not stop an authorized user from creating many cases. Inference retries can duplicate provider billing; draft state is idempotent but model calls are not exactly-once. No production secrets, resume contents, client identities or real incident data are included.
-
-## AI assistance disclosure
-
-AI coding assistance was used to build and test this project. It is not represented as an unaided assessment submission. Review the implementation and be ready to explain every decision; follow any additional employer disclosure requirements.
-
-See [PROMPTS.md](PROMPTS.md) for the visible task prompt, assistance record and runtime prompt source. The role specifically requests prompt history.
-
-## Cloudflare references
-
-- https://developers.cloudflare.com/durable-objects/
-- https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/
-- https://developers.cloudflare.com/workers/testing/vitest-integration/
+AI coding assistance was used for implementation and tests; the repository owner supplied the task and detailed engineering review. No measured authorship percentage is claimed. The candidate must review the source and explain the changed behavior before submission.

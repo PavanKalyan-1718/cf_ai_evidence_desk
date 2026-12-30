@@ -1,11 +1,15 @@
 # Security boundaries
 
-Assets are public; case APIs require a server-side application secret. Authentication is checked before object routing. Cross-origin browser requests are rejected, and no permissive CORS headers are returned. The UI uses textContent for untrusted evidence and model output; no markdown HTML rendering. CSP forbids third-party scripts, frames and network connections. Request bodies, evidence records, source text, model output size and per-case jobs are bounded.
+Static assets are public. Case APIs require a server-side application token of at least 24 characters and reject cross-origin requests. The token is held only in page memory. It is a shared workspace secret, not tenant-specific identity. All authenticated reviewers share access; case IDs are not authorization credentials. Add Access identity and tenant policies before multi-user sensitive disclosures.
 
-Untrusted advisory text may contain instructions. It is placed in a data envelope; the system instruction forbids commands, browsing and remediation execution. No model tools exist, so a draft cannot mutate external systems. This reduces consequence, not all prompt-injection risk. Generated prose can be wrong even when quotations are valid.
+The UI uses textContent, never model-generated HTML. CSP restricts scripts, style and connections to the origin. Evidence bodies, records, claims and request counts are bounded. Inventory files are previewed locally and sent only when creating a case.
 
-Case storage expires after 24 hours. Cleanup is alarm-driven and also enforced on reads. Provider inference retention, platform metadata and account-level logging are separate policies. Cloudflare observability is disabled in project configuration; that is not a guarantee that no platform metadata exists. Do not use embargoed advisories or personal data in a public evaluation deployment.
+WorkspaceGate atomically enforces fixed-hour limits across every case: ten creation attempts and thirty chat attempts. Case jobs have a ten-request lifetime cap and three inference attempts. This bounds authenticated writes but does not replace IP/platform rate limits or billing alerts. GET requests are not application-throttled.
 
-The workspace token is a bearer secret. Protect it with TLS, rotate it and restrict reviewer access. The application does not provide account-wide abuse prevention, individual identities or tenant ownership. Before public deployment, configure platform request limits and Access; current per-case quotas alone are insufficient for an open service. Never paste a provider API token into the browser. No request bodies or secrets are logged by application code.
+Evidence and conversation remain untrusted. The model has no tools or external fetching capabilities. Conversation is bounded and not a citation source. Each claim needs exact meaningful quotations; structural checks cannot prove factual entailment or defeat every injection attempt. No unsupported 'unaffected' decision is produced by deterministic matching.
 
-No exploit reproduction, WAF deployment, patch execution, signature verification, cryptographic analysis or autonomous security changes are implemented.
+Bodies are read before state, and case mutations serialized. Inference completion reloads state and refuses to save expired/deleted/replaced work. Draft findings and inference timestamp are retained, stale output flagged and excluded from new conversation context. Legacy summary-format output is marked stale.
+
+Safe inference codes are logged and stored: timeout, provider_error, bad_json, bad_citation. No evidence, questions, response bodies or credentials are logged by application code. Observability is enabled with invocation logs and traces disabled, and query strings redacted. Provider/account metadata and retention policies remain separate from case retention.
+
+No exploit reproduction, patch execution, signature verification, cryptographic analysis or autonomous deployment is implemented. Model output is an unverified draft, not remediation proof.
