@@ -2,7 +2,7 @@
 
 [![Verify](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions/workflows/verify.yml/badge.svg)](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions)
 
-**Live demo:** not deployed yet. Cloudflare authentication and an authorized live inference run are outstanding. No demo URL or real-model score is fabricated.
+**Live deployment:** [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). Application token required; request it privately from the owner. **Not submission-ready:** real-model evaluation passed only 2/18 schema/citation checks, and the first deployed smoke check rejected the draft. See [actual results and failures](results/STATUS.md).
 
 ![Local interface with synthetic evidence; not a live model result](docs/screenshot.jpg)
 
@@ -16,7 +16,7 @@
 
 I kept exposure matching deterministic: a component/version match does not establish exploitability. A Durable Object owns each immutable case and its queued jobs; a second Durable Object enforces workspace-wide write quotas. The LLM produces individually cited claims, not an uncited verdict.
 
-**Known limits:** one shared-token workspace, no tenant-specific identity, exact versions only, no SBOM/signature verification, no exploit execution or automatic patching. Valid source quotes do not prove semantic correctness. Live-model quality and deployment readiness are unverified. Authenticated users share workspace access.
+**Known limits:** one shared-token workspace, no tenant-specific identity, exact versions only, no SBOM/signature verification, no exploit execution or automatic patching. Valid source quotes do not prove semantic correctness. Live testing exposed poor citation reliability; do not use this deployment for real incident decisions or confidential evidence. Authenticated users share workspace access.
 
 ## Setup
 
@@ -80,7 +80,9 @@ The [18 synthetic cases](scripts/eval-cases.mjs) include prompt injection, stale
 CONFIRM_REAL_AI_COSTS=yes npm run eval:live
 ```
 
-This sends 18 real model requests and writes `results/real-model.json`. It records per-case outcomes and failures; review and commit the actual artifact after running. The contract pass rate measures schema/citation checks, not factual accuracy or guaranteed injection resistance. See [current status](results/STATUS.md): **not run**.
+This sends 18 real model requests and writes `results/real-model.json`. It records per-case outcomes and failures. The authorized December 30, 2026 run passed **2/18 (11.1%)**, with **16 bad_citation failures**. The contract pass rate measures schema/citation checks, not factual accuracy or guaranteed injection resistance. See [current status](results/STATUS.md), including manual review of a misleading citation in a passing case.
+
+To repeat the deployed answer/follow-up smoke check after compiling with `npm run eval:live`, supply `LIVE_URL`, `APP_TOKEN`, and `CONFIRM_REAL_AI_COSTS=yes` to `node scripts/smoke-live.mjs`. Use synthetic evidence only. Reports contain no access token. Each question can trigger up to three paid inference attempts.
 
 ## Deployment
 
@@ -89,7 +91,7 @@ npx wrangler secret put APP_TOKEN
 npm run deploy
 ```
 
-Deployment and inference incur costs. This has not been executed. Migrations `v1` and `v2` create case and quota objects; preserve existing class names and migrations. Provide reviewers with the actual deployment URL and a separately shared application token only after staging verification, Access and quota configuration. Test in a private window before submission.
+Deployment and inference incur costs. Deployment was executed on December 30, 2026; the application token is stored as a Worker secret, never in the repository. Migrations `v1` and `v2` create case and quota objects; preserve existing class names and migrations. Private-window reviewer access and private token distribution have not been verified. Add identity/edge controls before handling real disclosures.
 
 ## Review material
 

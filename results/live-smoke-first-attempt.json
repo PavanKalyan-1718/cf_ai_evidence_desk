@@ -1,0 +1,40 @@
+{
+  "execution": "deployed Worker",
+  "ranAt": "2026-12-30T20:14:02.735Z",
+  "url": "https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev",
+  "caseId": "1f8321e2-5e8f-4257-ba07-7def7ffee736",
+  "evidence": {
+    "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+    "package": "pkg:npm/example-parser",
+    "affectedVersions": [
+      "1.0.0"
+    ],
+    "inventory": [
+      {
+        "purl": "pkg:npm/example-parser",
+        "version": "1.0.0",
+        "artifact": "demo-build-001",
+        "deployment": "synthetic-staging",
+        "observedAt": "2026-12-30T20:14:02.730Z"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "question": "Summarize the component matches and evidence gaps for a human handoff.",
+      "job": {
+        "key": "41398138-d45e-4abb-91dd-8d6bb9c42e4a",
+        "question": "Summarize the component matches and evidence gaps for a human handoff.",
+        "status": "failed",
+        "attempts": 3,
+        "createdAt": "2026-12-30T20:14:03.542Z",
+        "errorCode": "bad_citation",
+        "error": "Draft failed (bad_citation); no conclusion generated.",
+        "draftStale": false,
+        "legacyDraft": false
+      }
+    }
+  ],
+  "passed": false,
+  "error": "bad_citation"
+}

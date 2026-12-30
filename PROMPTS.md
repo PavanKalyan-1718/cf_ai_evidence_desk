@@ -42,7 +42,13 @@ The two problems were not identified in that message, so clarification was reque
 
 The coding assistant implemented the review changes, wrote and ran the regressions, and added the 18-case live-evaluation harness. Structured output now uses **claims with citations per claim**, rather than retaining a free-form summary with a shared citation list. This implements the stronger per-claim trust requirement in the review.
 
-Live deployment, actual real-model evaluation, private-window reviewer access and the candidate's personal code understanding remain unverified. Missing account credentials and cost authorization are not replaced with fabricated evidence.
+At that revision, live deployment and actual evaluation were unverified. The subsequent authorized run is recorded below. Private-window reviewer access and the candidate's personal code understanding remain unverified.
+
+## Authorized deployment and live verification
+
+The user requested: "authorized, deploy it and test the real answer and follow-up, run the live evaluation and commit the results including failures" after personally completing Cloudflare OAuth approval. The assistant deployed the existing Worker, configured a private application secret, ran all 50 local tests, executed the 18-case real-model evaluation, and added a repeatable synthetic two-question smoke script. The evaluation passed only 2/18 contract checks; all 16 citation failures are preserved. A passing quote was also manually identified as not substantiating its claim. Initial TLS failures and failed live draft attempts are retained. No claim of a successful live conversation or production readiness is made merely because deployment succeeded.
+
+The final deployed answer and follow-up both failed after three citation-validation attempts. A test rerun with the new private development secret exposed a test-token override; the assistant pinned the synthetic test identity in the Vitest Miniflare configuration and reran all 50 tests successfully. No model validation rule was relaxed to make the live results pass.
 
 ## Runtime model prompt
 

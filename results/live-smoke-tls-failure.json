@@ -1,0 +1,25 @@
+{
+  "ranAt": "2026-12-30T20:13:29.882Z",
+  "url": "https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev",
+  "caseId": "4c3d63c2-25e5-49d0-a368-8fd1acff72bd",
+  "evidence": {
+    "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+    "package": "pkg:npm/example-parser",
+    "affectedVersions": [
+      "1.0.0"
+    ],
+    "inventory": [
+      {
+        "purl": "pkg:npm/example-parser",
+        "version": "1.0.0",
+        "artifact": "demo-build-001",
+        "deployment": "synthetic-staging",
+        "observedAt": "2026-12-30T20:13:29.877Z"
+      }
+    ]
+  },
+  "turns": [],
+  "passed": false,
+  "error": "smoke_check_failed",
+  "transportCode": "ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE"
+}

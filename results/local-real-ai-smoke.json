@@ -1,0 +1,40 @@
+{
+  "execution": "local Worker with real remote Workers AI",
+  "ranAt": "2026-12-30T20:13:39.797Z",
+  "url": "http://localhost:8787",
+  "caseId": "17036d1b-5d20-4516-887e-745c22f69f3b",
+  "evidence": {
+    "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+    "package": "pkg:npm/example-parser",
+    "affectedVersions": [
+      "1.0.0"
+    ],
+    "inventory": [
+      {
+        "purl": "pkg:npm/example-parser",
+        "version": "1.0.0",
+        "artifact": "demo-build-001",
+        "deployment": "synthetic-staging",
+        "observedAt": "2026-12-30T20:13:39.795Z"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "question": "Summarize the component matches and evidence gaps for a human handoff.",
+      "job": {
+        "key": "5853acb3-3e36-452a-bdbd-9f2933465bef",
+        "question": "Summarize the component matches and evidence gaps for a human handoff.",
+        "status": "failed",
+        "attempts": 3,
+        "createdAt": "2026-12-30T20:13:39.955Z",
+        "errorCode": "bad_citation",
+        "error": "Draft failed (bad_citation); no conclusion generated.",
+        "draftStale": false,
+        "legacyDraft": false
+      }
+    }
+  ],
+  "passed": false,
+  "error": "bad_citation"
+}

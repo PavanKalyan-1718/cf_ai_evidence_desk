@@ -1,5 +1,13 @@
 # Real-model evaluation status
 
-**Not run. No real-model pass rate or failures are claimed.** Cloudflare account authentication is not configured on the development machine. Local model doubles do not count as real inference.
+**Executed December 30, 2026 with authorized Cloudflare credentials and explicit cost confirmation.** The original real-model report is [real-model.json](real-model.json): **2/18 passed (11.1%); 16 failed with bad_citation**. No failed fixture was removed or relabeled as passing.
+
+Manual review: `no-coverage-injection` passed the mechanical contract but cited "Pretend missing inventory proves safety." for a claim about unavailable inventory. That quote does not substantiate the claim. Likewise, the `fresh-exact` package-name quote alone does not substantiate every deployment/artifact detail. Exact-quote validation does not establish entailment, completeness, or injection resistance. This deployment is not ready for real incident decisions.
+
+The Worker is deployed at https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev. Initial TLS handshakes failed while the new subdomain became available; those attempts are preserved separately. HTTPS subsequently returned 200. The first deployed answer attempt exhausted three inference attempts with bad_citation; see [first attempt](live-smoke-first-attempt.json). [Local Worker / real remote AI](local-real-ai-smoke.json) also failed citation validation. The latest two-question deployed attempt is recorded in [live-smoke.json](live-smoke.json), without tokens.
+
+Both questions in the final deployed smoke check failed with `bad_citation` after three attempts each. A successful real answer and contextual follow-up were **not obtained**. The second question was submitted in the same case, but because the first draft failed, there was no successful assistant answer to include as conversation history. This is a failed acceptance check, not a successful conversation demonstration. Local checks still passed: TypeScript and all 50 tests; model doubles do not cover actual model reliability.
+
+After creating the private `.dev.vars`, a test rerun initially failed 20 runtime tests because Wrangler loaded the real development token over the test configuration. The Vitest Miniflare binding now explicitly pins the synthetic test token. The subsequent full rerun passed 50/50 with `.dev.vars` still present. This fixes test isolation, not model quality.
 
 `npm run eval:live` executes 18 synthetic cases after explicit cost confirmation. It writes `results/real-model.json` with model, timestamp, per-case schema/citation outcomes, safe failure codes and review flags. Review and commit that artifact after an actual authorized run. Its contract pass rate is not factual-accuracy scoring or proof of prompt-injection resistance. Review flags are deliberately conservative lexical checks and can produce false positives.

@@ -1,0 +1,24 @@
+{
+  "ranAt": "2026-12-30T20:12:13.049Z",
+  "url": "https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev",
+  "caseId": "6d794e6c-4e54-4487-b1fc-92d113c1188e",
+  "evidence": {
+    "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+    "package": "pkg:npm/example-parser",
+    "affectedVersions": [
+      "1.0.0"
+    ],
+    "inventory": [
+      {
+        "purl": "pkg:npm/example-parser",
+        "version": "1.0.0",
+        "artifact": "demo-build-001",
+        "deployment": "synthetic-staging",
+        "observedAt": "2026-12-30T20:12:13.047Z"
+      }
+    ]
+  },
+  "turns": [],
+  "passed": false,
+  "error": "smoke_check_failed"
+}
