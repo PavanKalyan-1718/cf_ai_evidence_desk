@@ -2,25 +2,25 @@
 
 [![Verify](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions/workflows/verify.yml/badge.svg)](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions)
 
-**Live deployment:** [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). Application token required; request it privately from the owner. **Live answer and follow-up verified:** both completed on their first attempt with validated source quotes. See [actual results, earlier failures and limitations](results/STATUS.md). Use synthetic evidence only; this is not an autonomous incident verdict system.
+**Try Evidence Desk: [Open the live app](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev).** If you're reviewing my application, the walkthrough below is the quickest way to explore the project. You'll need an access token from me; you don't need to install anything or have a Cloudflare account.
 
-## **Test the Live App - For Reviewers**
+## **Try It Yourself**
 
-**Open: [Evidence Desk Live App](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev)**
+I wanted the handoff to be easy to inspect: start with a small inventory, see what matches, and ask questions without losing track of the original evidence. Here's how I'd walk you through it.
 
-**Access token: provided privately by Pavan Kalyan. Please request it in the application/recruiter email thread if it was not included. No installation or Cloudflare account is required to test the hosted app.**
+**Open [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). If you don't have the access token, reply to me in our application or recruiter email thread and I'll share it privately.**
 
-**The token is intentionally not published here:** it grants shared workspace access and allows billable AI requests. Do not post it in GitHub issues or share confidential evidence.
+I've kept the token out of this public README because it opens a shared workspace and enables billable AI requests. **Please use the synthetic example, not confidential data, and don't post the token in GitHub issues.**
 
-1. **Enter the privately supplied token** in **Workspace access token**.
-2. **Click Load synthetic example**, then **Create immutable case**. Review the exact component/version finding; it is not proof of exploitability.
-3. **Ask:** `Summarize the component matches and evidence gaps for a human handoff.` Check the authorization checkbox for this synthetic evidence, then click **Queue AI draft**.
-4. **Wait for the draft**, then inspect the source ID and exact quote beneath each claim.
-5. **Ask a follow-up:** `Does this match prove exploitability, and what evidence is still missing?` Click **Queue AI draft** again and review the response and **Audit trail**.
+1. **Paste the token I shared** into **Workspace access token**.
+2. **Click Load synthetic example**, then **Create immutable case**. You'll see an exact component/version match. That means the inventory matches the supplied version, not that exploitability is proven.
+3. **Try this question:** `Summarize the component matches and evidence gaps for a human handoff.` Check the authorization checkbox for this synthetic evidence, then click **Queue AI draft**.
+4. **Read the draft alongside its quotes.** Each claim shows a source ID and an exact excerpt so you can check what the answer is based on.
+5. **Then ask:** `Does this match prove exploitability, and what evidence is still missing?` Click **Queue AI draft** again. The **Audit trail** shows the case's processing history.
 
-**Expected:** cited claims, explicit uncertainty, and a persisted conversation. **Verified:** the live answer and follow-up succeeded, 18/18 citation-contract checks passed, and 56 automated tests passed. Two conservative evaluation review flags and semantic limitations are [documented](results/MANUAL-REVIEW.md); this is not a factual-accuracy guarantee.
+**What to look for:** a cited answer, an explicit distinction between a match and exploitability, and a follow-up that stays grounded in the original evidence. The latest live check completed both answers on their first attempt; 18/18 citation-contract checks and 56 automated tests passed. I've kept the [earlier failures](results/STATUS.md) and [manual review notes](results/MANUAL-REVIEW.md) visible too. An exact quote doesn't guarantee that every detail in a claim is supported, so I wouldn't use these drafts as an autonomous incident verdict.
 
-**Troubleshooting:** if access is rejected, check that the token has no extra spaces. Keep the token field populated while testing; refreshing the page clears it. A quota error means the shared workspace's hourly request limit has been reached. Use **New case** to try different evidence; existing case evidence is immutable and expires after 24 hours.
+**If something gets in the way:** check for extra spaces in the token, and enter it again after refreshing the page. A quota error means the shared hourly request limit has been reached. To change the evidence, choose **New case**; existing evidence is immutable and cases expire after 24 hours. If you're unable to test it, let me know in our email thread.
 
 ![Local interface with synthetic evidence; not a live model result](docs/screenshot.jpg)
 
