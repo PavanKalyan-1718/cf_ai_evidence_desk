@@ -4,6 +4,24 @@
 
 **Live deployment:** [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). Application token required; request it privately from the owner. **Live answer and follow-up verified:** both completed on their first attempt with validated source quotes. See [actual results, earlier failures and limitations](results/STATUS.md). Use synthetic evidence only; this is not an autonomous incident verdict system.
 
+## **Test the Live App - For Reviewers**
+
+**Open: [Evidence Desk Live App](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev)**
+
+**Access token: provided privately by Pavan Kalyan. Please request it in the application/recruiter email thread if it was not included. No installation or Cloudflare account is required to test the hosted app.**
+
+**The token is intentionally not published here:** it grants shared workspace access and allows billable AI requests. Do not post it in GitHub issues or share confidential evidence.
+
+1. **Enter the privately supplied token** in **Workspace access token**.
+2. **Click Load synthetic example**, then **Create immutable case**. Review the exact component/version finding; it is not proof of exploitability.
+3. **Ask:** `Summarize the component matches and evidence gaps for a human handoff.` Check the authorization checkbox for this synthetic evidence, then click **Queue AI draft**.
+4. **Wait for the draft**, then inspect the source ID and exact quote beneath each claim.
+5. **Ask a follow-up:** `Does this match prove exploitability, and what evidence is still missing?` Click **Queue AI draft** again and review the response and **Audit trail**.
+
+**Expected:** cited claims, explicit uncertainty, and a persisted conversation. **Verified:** the live answer and follow-up succeeded, 18/18 citation-contract checks passed, and 56 automated tests passed. Two conservative evaluation review flags and semantic limitations are [documented](results/MANUAL-REVIEW.md); this is not a factual-accuracy guarantee.
+
+**Troubleshooting:** if access is rejected, check that the token has no extra spaces. Keep the token field populated while testing; refreshing the page clears it. A quota error means the shared workspace's hourly request limit has been reached. Use **New case** to try different evidence; existing case evidence is immutable and expires after 24 hours.
+
 ![Local interface with synthetic evidence; not a live model result](docs/screenshot.jpg)
 
 ## Try it in three steps
