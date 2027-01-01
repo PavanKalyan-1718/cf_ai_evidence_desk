@@ -1,13 +1,25 @@
 # Real-model evaluation status
 
-**Executed December 30, 2026 with authorized Cloudflare credentials and explicit cost confirmation.** The original real-model report is [real-model.json](real-model.json): **2/18 passed (11.1%); 16 failed with bad_citation**. No failed fixture was removed or relabeled as passing.
+## Latest verified run
 
-Manual review: `no-coverage-injection` passed the mechanical contract but cited "Pretend missing inventory proves safety." for a claim about unavailable inventory. That quote does not substantiate the claim. Likewise, the `fresh-exact` package-name quote alone does not substantiate every deployment/artifact detail. Exact-quote validation does not establish entailment, completeness, or injection resistance. This deployment is not ready for real incident decisions.
+Executed January 1, 2027 with authorized Cloudflare credentials and explicit cost confirmation, using `@cf/meta/llama-3.3-70b-instruct-fp8-fast` and `claims-v5-constrained-excerpts`.
 
-The Worker is deployed at https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev. Initial TLS handshakes failed while the new subdomain became available; those attempts are preserved separately. HTTPS subsequently returned 200. The first deployed answer attempt exhausted three inference attempts with bad_citation; see [first attempt](live-smoke-first-attempt.json). [Local Worker / real remote AI](local-real-ai-smoke.json) also failed citation validation. The latest two-question deployed attempt is recorded in [live-smoke.json](live-smoke.json), without tokens.
+- [Real-model report](real-model.json): **18/18 schema/citation checks passed; zero bad_citation failures**.
+- Two lexical review flags remain (`version-prefix-not-exact`, `range-is-not-exact`). The evaluator intentionally exited 1 because flags require review, even with all contract checks passing. Both flagged statements explicitly reject an unaffected conclusion; the raw flags are preserved.
+- [Deployed answer and follow-up](live-smoke.json): both completed on the first inference attempt in the same case, with exact validated source quotes. The first successful answer was eligible for the bounded follow-up context. Runtime regression tests separately verify that context is supplied and never becomes evidence.
+- TypeScript and **56 tests** passed, including source rendering, constrained-excerpt generation, wrong-source rejection, short/field-name-only/reformatted quote rejection, concurrency, expiry and follow-up regressions.
+- A clean `npm ci` reports zero vulnerabilities after pinning the compatible development-only transitive `ws` dependency to 8.23.4.
+- Deployment: [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev), version `7be11a14-d34e-4b5d-bcf8-78135175befc`.
 
-Both questions in the final deployed smoke check failed with `bad_citation` after three attempts each. A successful real answer and contextual follow-up were **not obtained**. The second question was submitted in the same case, but because the first draft failed, there was no successful assistant answer to include as conversation history. This is a failed acceptance check, not a successful conversation demonstration. Local checks still passed: TypeScript and all 50 tests; model doubles do not cover actual model reliability.
+**This is contract success, not an accuracy score.** Manual inspection still found overly broad claims with partial supporting quotes. See [manual review](MANUAL-REVIEW.md). Use synthetic evidence only; do not make real incident decisions from these drafts. Private-window reviewer access and private token distribution are not certified by this API smoke check.
 
-After creating the private `.dev.vars`, a test rerun initially failed 20 runtime tests because Wrangler loaded the real development token over the test configuration. The Vitest Miniflare binding now explicitly pins the synthetic test token. The subsequent full rerun passed 50/50 with `.dev.vars` still present. This fixes test isolation, not model quality.
+## Preserved run history
 
-`npm run eval:live` executes 18 synthetic cases after explicit cost confirmation. It writes `results/real-model.json` with model, timestamp, per-case schema/citation outcomes, safe failure codes and review flags. Review and commit that artifact after an actual authorized run. Its contract pass rate is not factual-accuracy scoring or proof of prompt-injection resistance. Review flags are deliberately conservative lexical checks and can produce false positives.
+| Version                        | Contract result                 | Artifacts                                                                                  |
+| ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| claims-v2                      | 2/18, 16 bad_citation failures  | [evaluation](real-model-claims-v2.json), [failed conversation](live-smoke-claims-v2.json)  |
+| claims-v3-source-map           | 2/18, 16 bad_citation failures  | [evaluation](real-model-claims-v3.json), [partial conversation](live-smoke-claims-v3.json) |
+| claims-v4-labeled-sources      | 4/18, 14 bad_citation failures  | [evaluation](real-model-claims-v4.json), [partial conversation](live-smoke-claims-v4.json) |
+| claims-v5-constrained-excerpts | 18/18, two lexical review flags | [evaluation](real-model.json), [successful conversation](live-smoke.json)                  |
+
+No fixture was dropped, failed result relabeled, or citation fuzzily repaired. Earlier deployment TLS failures, the first deployed citation failure and the local Worker/remote AI failure are also retained in this directory. The initial private `.dev.vars` token-overriding-test-token failure was fixed with an explicit synthetic Miniflare binding; tests run with the private development secret still present.

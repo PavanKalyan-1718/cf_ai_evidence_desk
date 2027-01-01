@@ -6,6 +6,8 @@ import {
   parseModelOutput,
   modelMessages,
   ModelError,
+  evidenceSources,
+  modelSchema,
   type Evidence,
 } from "../src/domain";
 const now = Date.parse("2026-01-02T12:00:00Z");
@@ -80,6 +82,132 @@ describe("evidence boundary", () => {
   });
 });
 describe("structured claims", () => {
+  it("constrains generation to real source IDs and verbatim excerpts without mutating evidence", () => {
+    const e = sample(),
+      original = structuredClone(e);
+    const schema = modelSchema(e);
+    const props = schema.properties.claims.items.properties.citations.items
+      .properties as any;
+    expect(props.source.enum).toEqual(["advisory", "intake", "inventory:0"]);
+    expect(props.quote.enum).toContain("version: 1.0.0");
+    expect(props.quote.enum).not.toContain("1.0.0");
+    for (const quote of props.quote.enum) {
+      expect(
+        Object.values(evidenceSources(e)).some((source) =>
+          source.includes(quote),
+        ),
+      ).toBe(true);
+      expect(quote.length).toBeGreaterThanOrEqual(8);
+      expect(quote.length).toBeLessThanOrEqual(2000);
+    }
+    expect(e).toEqual(original);
+  });
+  it("still rejects a real excerpt paired with the wrong source", () => {
+    expect(() =>
+      validateDraft(
+        {
+          claims: [
+            {
+              text: "Version",
+              citations: [{ source: "advisory", quote: "version: 1.0.0" }],
+            },
+          ],
+        },
+        sample(),
+      ),
+    ).toThrow("bad_citation");
+  });
+  it("gives the model the exact labeled source strings checked by validation", () => {
+    const e = sample();
+    const sources = JSON.parse(
+      modelMessages(e, "Explain", assess(e, now))[1].content,
+    ).sources;
+    expect(sources).toEqual(evidenceSources(e));
+    expect(sources["inventory:0"]).toBe(
+      Object.entries(e.inventory[0])
+        .map(([key, value]) => `${key}: ${value}`)
+        .join("\n"),
+    );
+    expect(
+      validateDraft(
+        {
+          claims: [
+            {
+              text: "Recorded inventory",
+              citations: [
+                { source: "inventory:0", quote: sources["inventory:0"] },
+              ],
+            },
+          ],
+        },
+        e,
+      ).claims,
+    ).toHaveLength(1);
+  });
+  it("supports missing inventory with immutable intake metadata, not fabricated sources", () => {
+    const e = { ...sample(), inventory: [] };
+    const sources = evidenceSources(e);
+    expect(sources.intake).toContain("Inventory records supplied: 0.");
+    expect(
+      validateDraft(
+        {
+          claims: [
+            {
+              text: "No inventory records were supplied",
+              citations: [{ source: "intake", quote: sources.intake }],
+            },
+          ],
+        },
+        e,
+      ).claims,
+    ).toHaveLength(1);
+    expect(() =>
+      validateDraft(
+        {
+          claims: [
+            {
+              text: "No records",
+              citations: [{ source: "inventory:0", quote: "No inventory" }],
+            },
+          ],
+        },
+        e,
+      ),
+    ).toThrow("bad_citation");
+  });
+  it("rejects metadata field names without their values", () => {
+    expect(() =>
+      validateDraft(
+        {
+          claims: [
+            {
+              text: "No inventory",
+              citations: [{ source: "intake", quote: "inventoryCount" }],
+            },
+          ],
+        },
+        sample(),
+      ),
+    ).toThrow("bad_citation");
+  });
+  it("still rejects short version-only quotes and reformatted inventory JSON", () => {
+    const e = sample();
+    for (const quote of ["1.0.0", JSON.stringify(e.inventory[0], null, 2)]) {
+      expect(() =>
+        validateDraft(
+          {
+            claims: [
+              {
+                text: "Version claim",
+                citations: [{ source: "inventory:0", quote }],
+              },
+            ],
+          },
+          e,
+        ),
+      ).toThrow("bad_citation");
+    }
+  });
   it("accepts an exact quotation per claim", () =>
     expect(validateDraft(draft(), sample()).claims).toHaveLength(1));
   it("rejects invented citations", () => {

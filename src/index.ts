@@ -5,7 +5,7 @@ import {
   validateDraft,
   parseModelOutput,
   modelMessages,
-  DRAFT_SCHEMA,
+  modelSchema,
   InputError,
   ModelError,
   type ErrorCode,
@@ -308,7 +308,7 @@ export class EvidenceCase extends DurableObject<Env> {
               max_tokens: 1800,
               response_format: {
                 type: "json_schema",
-                json_schema: DRAFT_SCHEMA,
+                json_schema: modelSchema(lease.evidence),
               },
             } as never,
           ),

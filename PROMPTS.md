@@ -50,7 +50,15 @@ The user requested: "authorized, deploy it and test the real answer and follow-u
 
 The final deployed answer and follow-up both failed after three citation-validation attempts. A test rerun with the new private development secret exposed a test-token override; the assistant pinned the synthetic test identity in the Vitest Miniflare configuration and reran all 50 tests successfully. No model validation rule was relaxed to make the live results pass.
 
-## Runtime model prompt
+## Citation repair request and implementation
+
+The user requested: "Fix the AI citation failures, test the real answer and follow-up again, and push everything to GitHub so I can share the repo on the job application."
+
+The assistant inspected synthetic provider outputs and found invented excerpts, inconsistent source representations, and typographic corruption when copying JSON punctuation. A shared canonical source map, citable immutable intake metadata, labeled inventory records, and request-specific source/excerpt enums were added. Exact-match validation, minimum quote length, field-name rejection, source pairing, bounded retries and failure visibility remain in place; no fuzzy quote repair or canned successful answer was introduced. Unit and runtime regressions cover these boundaries. A development-only transitive `ws` override pins a patched compatible version after an audit finding.
+
+Intermediate failed runs are retained as versioned JSON reports. The final deployed answer and follow-up both completed on their first attempt. Mechanical citation success does not prove full semantic support: a short version quote can still accompany a broad claim, so the documentation retains the human-review limitation. See results/STATUS.md for actual final evaluation outcomes, not an authorship or quality percentage invented for the application.
+
+## Current runtime model prompt
 
 The full, versioned system instruction and request envelope live in [src/domain.ts](src/domain.ts), in `modelMessages`. They label advisory text, questions and bounded conversation as untrusted; conversation is explicitly not evidence. The model has no tools, cannot execute changes and is instructed not to provide exploit guidance or unsupported safety conclusions. Per-claim exact citations are checked in code.
 

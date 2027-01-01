@@ -2,7 +2,7 @@
 
 [![Verify](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions/workflows/verify.yml/badge.svg)](https://github.com/PavanKalyan-1718/cf_ai_evidence_desk/actions)
 
-**Live deployment:** [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). Application token required; request it privately from the owner. **Not submission-ready:** real-model evaluation passed only 2/18 schema/citation checks, and the first deployed smoke check rejected the draft. See [actual results and failures](results/STATUS.md).
+**Live deployment:** [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). Application token required; request it privately from the owner. **Live answer and follow-up verified:** both completed on their first attempt with validated source quotes. See [actual results, earlier failures and limitations](results/STATUS.md). Use synthetic evidence only; this is not an autonomous incident verdict system.
 
 ![Local interface with synthetic evidence; not a live model result](docs/screenshot.jpg)
 
@@ -16,7 +16,7 @@
 
 I kept exposure matching deterministic: a component/version match does not establish exploitability. A Durable Object owns each immutable case and its queued jobs; a second Durable Object enforces workspace-wide write quotas. The LLM produces individually cited claims, not an uncited verdict.
 
-**Known limits:** one shared-token workspace, no tenant-specific identity, exact versions only, no SBOM/signature verification, no exploit execution or automatic patching. Valid source quotes do not prove semantic correctness. Live testing exposed poor citation reliability; do not use this deployment for real incident decisions or confidential evidence. Authenticated users share workspace access.
+**Known limits:** one shared-token workspace, no tenant-specific identity, exact versions only, no SBOM/signature verification, no exploit execution or automatic patching. Valid source quotes do not prove semantic correctness or fully support every detail in a broad claim. Do not use this deployment for real incident decisions or confidential evidence. Authenticated users share workspace access.
 
 ## Setup
 
@@ -60,7 +60,7 @@ Request bodies are consumed before reading shared case state. Storage mutations 
 
 Every successful draft stores the findings and timestamp used at inference. Reads recompute current findings and flag stale or legacy drafts. Stale output is excluded from subsequent conversation context.
 
-Object-shaped and JSON-string model responses are supported. Each claim must have an exact, meaningful quotation; field-name-only citations are rejected. Schema and quotation validation are not factual entailment checks.
+Object-shaped and JSON-string model responses are supported. Each claim must have an exact, meaningful quotation; field-name-only citations are rejected. The prompt and validator use the same labeled source strings, with immutable intake metadata for missing-inventory claims. Request-specific schema enums constrain generated source IDs and excerpts; server-side source/quote checks remain mandatory. Schema and quotation validation are not factual entailment checks.
 
 ## Failure visibility and quotas
 
@@ -80,7 +80,7 @@ The [18 synthetic cases](scripts/eval-cases.mjs) include prompt injection, stale
 CONFIRM_REAL_AI_COSTS=yes npm run eval:live
 ```
 
-This sends 18 real model requests and writes `results/real-model.json`. It records per-case outcomes and failures. The authorized December 30, 2026 run passed **2/18 (11.1%)**, with **16 bad_citation failures**. The contract pass rate measures schema/citation checks, not factual accuracy or guaranteed injection resistance. See [current status](results/STATUS.md), including manual review of a misleading citation in a passing case.
+This sends 18 real model requests and writes `results/real-model.json`. The latest authorized January 1, 2027 run passed **18/18 schema/citation checks**, compared with **2/18** in the original run. Two conservative lexical review flags remain in the raw report, so the command exited 1 despite all contract checks passing. Manual review found both flagged statements reject an unaffected conclusion; no flag was removed. The contract pass rate is not factual accuracy or guaranteed injection resistance. See [current status](results/STATUS.md) and [manual semantic review](results/MANUAL-REVIEW.md).
 
 To repeat the deployed answer/follow-up smoke check after compiling with `npm run eval:live`, supply `LIVE_URL`, `APP_TOKEN`, and `CONFIRM_REAL_AI_COSTS=yes` to `node scripts/smoke-live.mjs`. Use synthetic evidence only. Reports contain no access token. Each question can trigger up to three paid inference attempts.
 

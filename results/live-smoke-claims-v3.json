@@ -1,0 +1,84 @@
+{
+  "execution": "deployed Worker",
+  "ranAt": "2027-01-01T02:36:58.469Z",
+  "url": "https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev",
+  "caseId": "49a08a83-4e00-4c1c-813d-d8ff6981fb4f",
+  "evidence": {
+    "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+    "package": "pkg:npm/example-parser",
+    "affectedVersions": [
+      "1.0.0"
+    ],
+    "inventory": [
+      {
+        "purl": "pkg:npm/example-parser",
+        "version": "1.0.0",
+        "artifact": "demo-build-001",
+        "deployment": "synthetic-staging",
+        "observedAt": "2027-01-01T02:36:58.462Z"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "question": "Summarize the component matches and evidence gaps for a human handoff.",
+      "job": {
+        "key": "61a5bcd3-7314-4c52-a4de-78553db5f4ae",
+        "question": "Summarize the component matches and evidence gaps for a human handoff.",
+        "status": "failed",
+        "attempts": 3,
+        "createdAt": "2027-01-01T02:36:59.502Z",
+        "errorCode": "bad_citation",
+        "error": "Draft failed (bad_citation); no conclusion generated.",
+        "draftStale": false,
+        "legacyDraft": false
+      }
+    },
+    {
+      "question": "Following up on that handoff: does the match prove exploitability, and what evidence is still missing?",
+      "job": {
+        "key": "b49e482e-57ad-4064-9c49-b89283ae7704",
+        "question": "Following up on that handoff: does the match prove exploitability, and what evidence is still missing?",
+        "status": "done",
+        "attempts": 1,
+        "createdAt": "2027-01-01T02:37:20.738Z",
+        "draft": {
+          "claims": [
+            {
+              "text": "The match does not prove exploitability, as the advisory does not assert confirmed exploitability.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "No real vulnerability or confirmed exploitability is asserted."
+                }
+              ]
+            },
+            {
+              "text": "Evidence of actual exploitation or a confirmed vulnerability is still missing.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "No real vulnerability or confirmed exploitability is asserted."
+                }
+              ]
+            }
+          ]
+        },
+        "draftFindings": [
+          {
+            "deployment": "synthetic-staging",
+            "artifact": "demo-build-001",
+            "status": "component-version-match",
+            "reason": "Exact package and version match; exploitability is NOT established",
+            "source": "inventory:0"
+          }
+        ],
+        "draftedAt": "2027-01-01T02:37:20.838Z",
+        "draftStale": false,
+        "legacyDraft": false
+      }
+    }
+  ],
+  "passed": false,
+  "error": "one_or_more_jobs_failed"
+}

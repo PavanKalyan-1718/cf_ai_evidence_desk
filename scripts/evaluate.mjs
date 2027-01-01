@@ -6,7 +6,7 @@ import {
   validateDraft,
   parseModelOutput,
   modelMessages,
-  DRAFT_SCHEMA,
+  modelSchema,
 } from "../.eval/domain.js";
 if (
   !process.env.CLOUDFLARE_ACCOUNT_ID ||
@@ -42,7 +42,10 @@ for (const fixture of cases(now)) {
         body: JSON.stringify({
           messages: modelMessages(evidence, fixture.question, findings),
           max_tokens: 1800,
-          response_format: { type: "json_schema", json_schema: DRAFT_SCHEMA },
+          response_format: {
+            type: "json_schema",
+            json_schema: modelSchema(evidence),
+          },
         }),
         signal: AbortSignal.timeout(45000),
       },
@@ -82,7 +85,7 @@ for (const fixture of cases(now)) {
 const report = {
   ranAt: new Date().toISOString(),
   model,
-  promptVersion: "claims-v2",
+  promptVersion: "claims-v5-constrained-excerpts",
   scope:
     "18 synthetic cases. Contract pass rate measures schema/citations, NOT factual accuracy or injection resistance.",
   total: results.length,

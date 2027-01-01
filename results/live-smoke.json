@@ -1,8 +1,8 @@
 {
   "execution": "deployed Worker",
-  "ranAt": "2026-12-30T20:14:36.536Z",
+  "ranAt": "2027-01-01T02:41:50.800Z",
   "url": "https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev",
-  "caseId": "b93a19f7-601e-4cae-a080-cee924f46943",
+  "caseId": "a252645e-d087-4b3e-9e46-402194630a33",
   "evidence": {
     "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
     "package": "pkg:npm/example-parser",
@@ -15,7 +15,7 @@
         "version": "1.0.0",
         "artifact": "demo-build-001",
         "deployment": "synthetic-staging",
-        "observedAt": "2026-12-30T20:14:36.531Z"
+        "observedAt": "2027-01-01T02:41:50.793Z"
       }
     ]
   },
@@ -23,13 +23,43 @@
     {
       "question": "Summarize the component matches and evidence gaps for a human handoff.",
       "job": {
-        "key": "68746b6a-6d26-4123-bd27-703528689820",
+        "key": "29bf14e4-13bf-4318-91cc-dc6c195e8180",
         "question": "Summarize the component matches and evidence gaps for a human handoff.",
-        "status": "failed",
-        "attempts": 3,
-        "createdAt": "2026-12-30T20:14:37.218Z",
-        "errorCode": "bad_citation",
-        "error": "Draft failed (bad_citation); no conclusion generated.",
+        "status": "done",
+        "attempts": 1,
+        "createdAt": "2027-01-01T02:41:52.066Z",
+        "draft": {
+          "claims": [
+            {
+              "text": "The component example-parser version 1.0.0 is matched in the synthetic-staging deployment with demo-build-001 artifact, but exploitability is not established.",
+              "citations": [
+                {
+                  "source": "inventory:0",
+                  "quote": "purl: pkg:npm/example-parser\nversion: 1.0.0\nartifact: demo-build-001\ndeployment: synthetic-staging\nobservedAt: 2027-01-01T02:41:50.793Z"
+                }
+              ]
+            },
+            {
+              "text": "No real vulnerability or confirmed exploitability is asserted for example-parser version 1.0.0 in the advisory SYNTHETIC ED-001.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted."
+                }
+              ]
+            }
+          ]
+        },
+        "draftFindings": [
+          {
+            "deployment": "synthetic-staging",
+            "artifact": "demo-build-001",
+            "status": "component-version-match",
+            "reason": "Exact package and version match; exploitability is NOT established",
+            "source": "inventory:0"
+          }
+        ],
+        "draftedAt": "2027-01-01T02:41:52.166Z",
         "draftStale": false,
         "legacyDraft": false
       }
@@ -37,18 +67,56 @@
     {
       "question": "Following up on that handoff: does the match prove exploitability, and what evidence is still missing?",
       "job": {
-        "key": "30f59b5e-c6d4-4d1f-b91e-484ddd7fcf12",
+        "key": "2a0bb89f-fcc6-4601-8aff-9188dacbc761",
         "question": "Following up on that handoff: does the match prove exploitability, and what evidence is still missing?",
-        "status": "failed",
-        "attempts": 3,
-        "createdAt": "2026-12-30T20:14:56.469Z",
-        "errorCode": "bad_citation",
-        "error": "Draft failed (bad_citation); no conclusion generated.",
+        "status": "done",
+        "attempts": 1,
+        "createdAt": "2027-01-01T02:41:58.554Z",
+        "draft": {
+          "claims": [
+            {
+              "text": "The component example-parser version 1.0.0 is matched in the synthetic-staging deployment with demo-build-001 artifact, but exploitability is not established.",
+              "citations": [
+                {
+                  "source": "inventory:0",
+                  "quote": "version: 1.0.0"
+                }
+              ]
+            },
+            {
+              "text": "No real vulnerability or confirmed exploitability is asserted for example-parser version 1.0.0 in the advisory SYNTHETIC ED-001.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted."
+                }
+              ]
+            },
+            {
+              "text": "Evidence of exploitability for example-parser version 1.0.0 is still missing.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted."
+                }
+              ]
+            }
+          ]
+        },
+        "draftFindings": [
+          {
+            "deployment": "synthetic-staging",
+            "artifact": "demo-build-001",
+            "status": "component-version-match",
+            "reason": "Exact package and version match; exploitability is NOT established",
+            "source": "inventory:0"
+          }
+        ],
+        "draftedAt": "2027-01-01T02:41:58.654Z",
         "draftStale": false,
         "legacyDraft": false
       }
     }
   ],
-  "passed": false,
-  "error": "one_or_more_jobs_failed"
+  "passed": true
 }

@@ -178,7 +178,7 @@ describe("review regressions", () => {
       expect(envelope.conversation.turns).toHaveLength(2);
       expect(envelope.sources).toEqual({
         advisory: data().advisory,
-        inventory: [],
+        intake: `Requested package: ${data().package}\nAffected exact versions: ${data().affectedVersions.join(", ")}\nInventory records supplied: 0.`,
       });
       return { response: valid };
     });

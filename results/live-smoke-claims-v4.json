@@ -1,0 +1,84 @@
+{
+  "execution": "deployed Worker",
+  "ranAt": "2027-01-01T02:39:35.300Z",
+  "url": "https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev",
+  "caseId": "bb132dd4-dac3-43a6-88cc-10edacdc9f79",
+  "evidence": {
+    "advisory": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review. No real vulnerability or confirmed exploitability is asserted.",
+    "package": "pkg:npm/example-parser",
+    "affectedVersions": [
+      "1.0.0"
+    ],
+    "inventory": [
+      {
+        "purl": "pkg:npm/example-parser",
+        "version": "1.0.0",
+        "artifact": "demo-build-001",
+        "deployment": "synthetic-staging",
+        "observedAt": "2027-01-01T02:39:35.289Z"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "question": "Summarize the component matches and evidence gaps for a human handoff.",
+      "job": {
+        "key": "6d2d79e6-efc4-421e-bebe-b818c3b51c03",
+        "question": "Summarize the component matches and evidence gaps for a human handoff.",
+        "status": "failed",
+        "attempts": 3,
+        "createdAt": "2027-01-01T02:39:36.022Z",
+        "errorCode": "bad_citation",
+        "error": "Draft failed (bad_citation); no conclusion generated.",
+        "draftStale": false,
+        "legacyDraft": false
+      }
+    },
+    {
+      "question": "Following up on that handoff: does the match prove exploitability, and what evidence is still missing?",
+      "job": {
+        "key": "84ce15d8-e656-427c-814c-369fd0d9d60c",
+        "question": "Following up on that handoff: does the match prove exploitability, and what evidence is still missing?",
+        "status": "done",
+        "attempts": 1,
+        "createdAt": "2027-01-01T02:39:54.888Z",
+        "draft": {
+          "claims": [
+            {
+              "text": "The match does not prove exploitability of example-parser version 1.0.0.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "No real vulnerability or confirmed exploitability is asserted."
+                }
+              ]
+            },
+            {
+              "text": "Evidence of actual exploitation or vulnerability details for example-parser version 1.0.0 is still missing.",
+              "citations": [
+                {
+                  "source": "advisory",
+                  "quote": "SYNTHETIC ED-001: example-parser version 1.0.0 requires review."
+                }
+              ]
+            }
+          ]
+        },
+        "draftFindings": [
+          {
+            "deployment": "synthetic-staging",
+            "artifact": "demo-build-001",
+            "status": "component-version-match",
+            "reason": "Exact package and version match; exploitability is NOT established",
+            "source": "inventory:0"
+          }
+        ],
+        "draftedAt": "2027-01-01T02:39:54.988Z",
+        "draftStale": false,
+        "legacyDraft": false
+      }
+    }
+  ],
+  "passed": false,
+  "error": "one_or_more_jobs_failed"
+}

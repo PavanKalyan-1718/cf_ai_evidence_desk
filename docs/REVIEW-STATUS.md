@@ -14,9 +14,9 @@
 
 ## Not complete / not claimed
 
-- Fresh-clone successful inference: not certified. Actual inference ran, but citation reliability failed live testing.
+- Live real-model answer and follow-up: both succeeded on their first attempts after source/excerpt constraints. A separate fresh-clone authenticated deployment is not certified.
 - Deployment is live; private-window reviewer access and reviewer token distribution are not verified.
-- Real-model evaluation executed: 2/18 contract checks passed; 16 bad_citation failures. Full results and manual semantic concerns are in results/STATUS.md.
+- Real-model evaluation: 18/18 contract checks passed; two lexical flags remain, with manual review. Earlier failures are preserved. Full results and semantic concerns are in results/STATUS.md.
 - Candidate can explain every line without notes: requires the candidate's own review and practice; automation cannot certify it.
 - Production readiness: single shared-token workspace; tenant identities, edge/IP request limiting, cost alerts and staging evidence remain necessary.
 
