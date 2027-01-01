@@ -8,7 +8,7 @@
 
 I wanted the handoff to be easy to inspect: start with a small inventory, see what matches, and ask questions without losing track of the original evidence. Here's how I'd walk you through it.
 
-**Open [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). If you don't have the access token, reply to me in our application or recruiter email thread and I'll share it privately.**
+**Open [Evidence Desk](https://cf-ai-evidence-desk.cf-ai-evidence-desk.workers.dev). If you don't have the access token, reply to me I'll share it privately.**
 
 I've kept the token out of this public README because it opens a shared workspace and enables billable AI requests. **Please use the synthetic example, not confidential data, and don't post the token in GitHub issues.**
 
